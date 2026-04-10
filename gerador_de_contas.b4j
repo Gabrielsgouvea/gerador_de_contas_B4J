@@ -1,0 +1,107 @@
+﻿AppType=JavaFX
+Build1=Gerador_de_conta,b4j.example
+File1=Gerador_de_conta.bjl
+FileGroup1=Default Group
+Group=Default Group
+Library1=jcore
+Library2=jfx
+Library3=jxui
+NumberOfFiles=1
+NumberOfLibraries=3
+NumberOfModules=0
+Version=10.5
+@EndOfDesignText@
+Sub Process_Globals
+	Private fx As JFX
+	Private MainForm As Form
+	Private xui As XUI
+	Private bt_ok As Button
+	Private lbl_cont1 As Label
+	Private lbl_cont2 As Label
+	Private lbl_igual As Label
+	Private lbl_operador As Label
+	Private txt_result As TextField
+	Private lb_erro As Label
+	Private lbl_acerto As Label
+	Dim result As Float
+	Dim operacao As String
+	Dim acertos As Int
+	Dim erros As Int
+End Sub
+Sub AppStart (Form1 As Form, Args() As String)
+	MainForm = Form1
+	MainForm.RootPane.LoadLayout("Gerador_de_conta")
+	MainForm.Show
+	
+	MainForm.WindowWidth = 315
+	MainForm.WindowHeight = 200
+	
+	Sortear
+End Sub
+Sub bt_ok_Click
+	If txt_result.Text = result Then
+		acertos = acertos + 1
+		lbl_acerto.Text = acertos
+	Else
+		erros = erros + 1
+		lb_erro.Text = erros
+	End If
+	Sortear
+End Sub
+
+Sub txt_result_TextChanged (Old As String, New As String)
+    
+	Dim text As String = New
+    
+	' Permitir apenas dígitos e sinal negativo
+	text = Regex.Replace("[^0-9\-]", text, "")
+    
+	' Garantir que "-" só aparece no início
+	If text.IndexOf("-") > 0 Then
+		text = text.Replace("-", "")
+	End If
+    
+	' Evitar múltiplos "-"
+	If text.LastIndexOf("-") > 0 Then
+		text = text.Replace("-", "")
+	End If
+    
+	' Limitar a 5 dígitos (sem contar o "-")
+	Dim numericPart As String = text.Replace("-", "")
+	If numericPart.Length > 5 Then
+		numericPart = numericPart.SubString2(0, 5)
+	End If
+    
+	If text.StartsWith("-") Then
+		text = "-" & numericPart
+	Else
+		text = numericPart
+	End If
+    
+	' Atualiza só se necessário (evita loop)
+	If text <> New Then
+		txt_result.Text = text
+		txt_result.SetSelection(text.Length, text.Length)
+	End If
+
+End Sub
+
+Sub Sortear
+	lbl_cont1.Text = Rnd(0, 10)
+	lbl_cont2.Text = Rnd(0, 10)
+
+	Select Rnd(0,3)
+		Case 0
+			result = lbl_cont1.Text - lbl_cont2.Text
+			lbl_operador.Text = "-"
+		Case 1
+			result = lbl_cont1.Text + lbl_cont2.Text
+			lbl_operador.Text = "+"
+		Case 2
+			result = lbl_cont1.Text * lbl_cont2.Text
+			lbl_operador.Text = "*"
+		Case Else
+			result = lbl_cont1.Text / lbl_cont2.Text
+			lbl_operador.Text = "/"
+	End Select
+End Sub
